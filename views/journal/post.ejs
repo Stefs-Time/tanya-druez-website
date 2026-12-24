@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title: post.title, description: post.excerpt || settings.site_description, ogType: 'article', ogImage: post.coverUrl || undefined }) %>
+<%- include('../partials/head', { title: post.title, description: post.excerpt || settings.site_description, ogType: 'article', ogImage: post.coverUrl || undefined, noindex: preview, publishedAt: preview ? undefined : post.published_at, jsonLd: preview ? undefined : h.structuredData.journalPost(settings, siteOrigin, post) }) %>
 <% if (preview) { %><div class="preview-banner" role="status">Preview<%= post.status === 'draft' ? ' of a draft. Visitors can’t see this yet' : '' %>. <a href="/admin/posts/<%= post.id %>/edit">Back to editing</a></div><% } %>
 <%- include('../partials/nav') %>
 

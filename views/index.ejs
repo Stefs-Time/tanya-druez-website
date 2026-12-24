@@ -1,4 +1,4 @@
-<%- include('partials/head') %>
+<%- include('partials/head', { jsonLd: h.structuredData.home(settings, siteOrigin, { onSale: stores.length > 0 }) }) %>
 <%- include('partials/nav') %>
 
   <main id="main">
@@ -20,7 +20,7 @@
           </div>
           <div class="col-lg-6 order-1 order-lg-2">
             <div class="book-stage">
-              <img class="book-cover" src="/images/book-cover.jpg" width="900" height="1391"
+              <img class="book-cover" src="/images/book-cover.jpg" width="900" height="1391" fetchpriority="high"
                    alt="Cover of <%= settings.book_title %>, a memoir by <%= settings.author_name %>: a dachshund resting beside a Bible, a cup of tea and a hospital monitor, with a cross on a hill at sunrise.">
               <div class="price-tag" aria-hidden="true">Now <span><%= settings.book_price %></span></div>
             </div>

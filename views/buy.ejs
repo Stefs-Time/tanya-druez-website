@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: 'Where to buy', description: 'Choose where to buy ' + settings.book_title + ' by ' + settings.author_name + '.' }) %>
+<%- include('partials/head', { title: 'Where to buy', description: 'Choose where to buy ' + settings.book_title + ' by ' + settings.author_name + '.', jsonLd: h.structuredData.page(siteOrigin, 'Where to buy', '/buy') }) %>
 <%- include('partials/nav') %>
 
   <main id="main">
