@@ -1,4 +1,4 @@
-<%- include('../partials/head', { title: 'Journal', description: 'Notes from the waiting room: ' + settings.author_name + ' writes about life with kidney failure, faith and family.' }) %>
+<%- include('../partials/head', { title: page > 1 ? `Journal, page ${page}` : 'Journal', description: 'Notes from the waiting room: ' + settings.author_name + ' writes about life with kidney failure, faith and family.', canonicalPath: page > 1 ? `/journal?page=${page}` : '/journal', jsonLd: h.structuredData.page(siteOrigin, 'Journal', '/journal') }) %>
 <%- include('../partials/nav') %>
 
   <main id="main">

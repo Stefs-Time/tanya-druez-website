@@ -1,5 +1,7 @@
 'use strict';
 
+const structuredData = require('../seo/structured-data');
+
 /** Small helpers available in every EJS view as `h`. */
 
 function escapeHtml(value) {
@@ -51,4 +53,4 @@ function storeAttrs(st) {
   return `href="${escapeHtml(st.url)}" rel="noopener" target="_blank" data-track="buy" data-store="${escapeHtml(st.store)}"`;
 }
 
-module.exports = { storeAttrs, buyAttrs, escapeHtml, emphasiseLast, boldPhrase, formatDate, formatDateTime, isoDate, number, host };
+module.exports = { structuredData, storeAttrs, buyAttrs, escapeHtml, emphasiseLast, boldPhrase, formatDate, formatDateTime, isoDate, number, host };

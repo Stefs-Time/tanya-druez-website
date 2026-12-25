@@ -1,4 +1,4 @@
-<%- include('partials/head', { title: 'Living with kidney failure', description: 'A plain-language guide to kidney failure: dialysis, transplant, supportive care, daily life and how to help someone living with it.' }) %>
+<%- include('partials/head', { title: 'Living with kidney failure', description: 'A plain-language guide to kidney failure: dialysis, transplant, supportive care, daily life and how to help someone living with it.', jsonLd: h.structuredData.page(siteOrigin, 'Living with kidney failure', '/kidney-failure') }) %>
 <%- include('partials/nav') %>
 
   <main id="main">
@@ -86,7 +86,7 @@
             </p>
             <p>
               A transplanted kidney does not always last forever. Over time it can be damaged and stop working, and
-              the person has to return to dialysis or wait for another transplant. That is part of Tanya’s story:
+              the person has to return to dialysis or wait for another transplant. That is part of <a href="/#book">Tanya’s story</a>:
               she received a transplant in 2010 and was back on dialysis by 2016.
             </p>
             <p>

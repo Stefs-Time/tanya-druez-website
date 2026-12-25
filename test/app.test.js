@@ -64,6 +64,57 @@ test('feed, sitemap and robots', async () => {
   assert.match(await (await get('/robots.txt')).text(), /Disallow: \/admin/);
 });
 
+const jsonLdOf = (html) => {
+  const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+  return m ? JSON.parse(m[1])['@graph'] : null;
+};
+const canonicalOf = (html) => /<link rel="canonical" href="([^"]+)">/.exec(html)?.[1];
+
+test('search engines are told what the site, the book and a post are', async () => {
+  const graph = jsonLdOf(await (await get('/')).text());
+  const byType = Object.fromEntries(graph.map((n) => [n['@type'], n]));
+  assert.equal(byType.WebSite.name, 'Grace in the Waiting');
+  assert.equal(byType.Book.numberOfPages, 217);
+  assert.equal(byType.Book.author['@id'], byType.Person['@id']);
+  assert.ok(!('health' in byType.Person) && !('address' in byType.Person), 'nothing personal beyond name and public links');
+
+  const post = jsonLdOf(await (await get('/journal/faith-in-the-waiting')).text());
+  assert.equal(post[0]['@type'], 'BlogPosting');
+  assert.ok(post[0].datePublished);
+});
+
+test('an offer is only published while the book can be bought, at the shown price', () => {
+  const { home, randAmount } = require('../src/seo/structured-data');
+  const s = { book_title: 'B', author_name: 'A', site_title: 'T', site_description: 'D', book_length: '10 pages', book_price: 'R1 250,50' };
+  const book = (onSale) => home(s, 'https://x.test', { onSale })['@graph'].find((n) => n['@type'] === 'Book');
+  assert.equal(book(true).offers.price, '1250.50');
+  assert.equal(book(false).offers, undefined);
+  assert.equal(randAmount('R150'), '150.00');
+  assert.equal(randAmount('Free'), null);
+});
+
+test('structured data cannot break out of its script tag', () => {
+  const { serialise } = require('../src/seo/structured-data');
+  const out = serialise({ name: '</script><script>alert(1)</script>' });
+  assert.ok(!out.includes('<'));
+  assert.equal(JSON.parse(out).name, '</script><script>alert(1)</script>');
+});
+
+test('every public page names itself as canonical, later journal pages included', async () => {
+  assert.equal(canonicalOf(await (await get('/kidney-failure?utm_source=x')).text()), `${t.base}/kidney-failure`);
+  await t.pool.query(`INSERT INTO posts (slug, title, excerpt, body_md, status, published_at)
+    SELECT 'filler-' || n, 'Filler ' || n, 'x', 'x', 'published', '2020-01-01' FROM generate_series(1, 6) n`);
+  try {
+    assert.equal(canonicalOf(await (await get('/journal?page=2')).text()), `${t.base}/journal?page=2`);
+    assert.equal(canonicalOf(await (await get('/journal')).text()), `${t.base}/journal`);
+  } finally {
+    await t.pool.query(`DELETE FROM posts WHERE slug LIKE 'filler-%'`);
+  }
+  const missing = await (await get('/nope')).text();
+  assert.match(missing, /<meta name="robots" content="noindex">/);
+  assert.equal(canonicalOf(missing), undefined);
+});
+
 test('unknown pages, bad slugs and bad page numbers', async () => {
   assert.equal((await get('/nope')).status, 404);
   assert.equal((await get('/journal/does-not-exist')).status, 404);
